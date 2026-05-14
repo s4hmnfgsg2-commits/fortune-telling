@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神秘占卜屋</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a0f;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(120, 60, 200, 0.15), transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(60, 20, 120, 0.1), transparent 50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Georgia', 'Noto Serif SC', 'STSong', serif;
+    overflow-x: hidden;
+  }
+
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    animation-delay: var(--delay);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    width: 460px; max-width: 95vw;
+  }
+
+  .title-area {
+    text-align: center; margin-bottom: 30px;
+  }
+  .title {
+    font-size: 2.6em;
+    background: linear-gradient(180deg, #d4a574 0%, #c4925a 30%, #8b5e3c 70%, #5a3a1e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(200, 150, 80, 0.3));
+    letter-spacing: 6px;
+  }
+  .subtitle {
+    color: #6b5b4f; font-size: 0.85em; letter-spacing: 4px; margin-top: 6px;
+  }
+
+  .card {
+    background: linear-gradient(145deg, #1a1a25 0%, #12121a 100%);
+    border: 1px solid #2a2530;
+    border-radius: 20px;
+    padding: 36px 30px;
+    box-shadow:
+      0 0 60px rgba(100, 40, 160, 0.08),
+      0 20px 50px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  }
+
+  .question-input {
+    width: 100%;
+    padding: 14px 18px;
+    background: #0d0d14;
+    border: 1px solid #2a2530;
+    border-radius: 12px;
+    color: #c4b5a0;
+    font-size: 1em;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    resize: none;
+  }
+  .question-input:focus {
+    border-color: #8b5e3c;
+    box-shadow: 0 0 20px rgba(150, 100, 50, 0.1);
+  }
+  .question-input::placeholder { color: #3d3540; }
+
+  .category-tabs {
+    display: flex; gap: 8px; margin: 18px 0; flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1; min-width: 70px;
+    padding: 10px 8px;
+    background: transparent;
+    border: 1px solid #2a2530;
+    border-radius: 10px;
+    color: #6b5b4f;
+    font-size: 0.8em;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    font-family: inherit;
+  }
+  .tab:hover { border-color: #5a4a30; color: #a09070; }
+  .tab.active {
+    border-color: #8b5e3c;
+    background: rgba(139, 94, 60, 0.12);
+    color: #d4a574;
+  }
+
+  .crystal-ball {
+    width: 140px; height: 140px;
+    margin: 24px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%,
+      rgba(180, 140, 200, 0.5) 0%,
+      rgba(100, 60, 150, 0.3) 25%,
+      rgba(40, 20, 80, 0.5) 50%,
+      rgba(20, 10, 40, 0.6) 70%,
+      rgba(10, 5, 25, 0.8) 100%
+    );
+    box-shadow:
+      0 0 80px rgba(120, 60, 200, 0.2),
+      0 0 200px rgba(80, 30, 150, 0.08),
+      inset 0 0 60px rgba(200, 160, 255, 0.1);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s;
+    animation: float 4s ease-in-out infinite;
+  }
+  .crystal-ball:hover { transform: scale(1.05); }
+  .crystal-ball:active { transform: scale(0.95); }
+  .crystal-ball.shaking {
+    animation: shake 0.6s ease-in-out;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-8px) rotate(-3deg); }
+    30% { transform: translateX(8px) rotate(3deg); }
+    45% { transform: translateX(-6px) rotate(-2deg); }
+    60% { transform: translateX(6px) rotate(2deg); }
+    75% { transform: translateX(-3px) rotate(-1deg); }
+    90% { transform: translateX(3px) rotate(1deg); }
+  }
+  .crystal-ball-inner {
+    color: #d4a574; font-size: 1.3em; letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(200, 150, 100, 0.5);
+    pointer-events: none; user-select: none;
+  }
+
+  .result-area {
+    min-height: 60px;
+    margin-top: 20px; padding: 20px;
+    background: rgba(255, 255, 255, 0.015);
+    border-radius: 12px;
+    border: 1px solid #1f1a28;
+    text-align: center;
+    transition: all 0.5s;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .result-area.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .fortune-icon { font-size: 3em; margin-bottom: 10px; }
+  .fortune-text {
+    font-size: 1.4em;
+    background: linear-gradient(90deg, #d4a574, #e8c9a0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .fortune-detail {
+    color: #6b5b4f;
+    font-size: 0.85em;
+    line-height: 1.7;
+  }
+  .fortune-advice {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #1f1a28;
+    color: #8a7a60;
+    font-size: 0.8em;
+    line-height: 1.6;
+  }
+
+  .footer {
+    text-align: center; margin-top: 30px;
+    color: #2a2530; font-size: 0.7em; letter-spacing: 2px;
+  }
+
+  .spark {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #d4a574;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: spark-fly 1s ease-out forwards;
+  }
+  @keyframes spark-fly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="title-area">
+    <h1 class="title">神秘占卜屋</h1>
+    <p class="subtitle">星辰为引 · 窥见天机</p>
+  </div>
+
+  <div class="card">
+    <textarea
+      class="question-input"
+      id="question"
+      placeholder="心中默念你的问题..."
+      rows="2"
+      maxlength="100"
+    ></textarea>
+
+    <div class="category-tabs" id="tabs">
+      <button class="tab active" data-category="love">姻缘</button>
+      <button class="tab" data-category="career">事业</button>
+      <button class="tab" data-category="wealth">财运</button>
+      <button class="tab" data-category="health">健康</button>
+      <button class="tab" data-category="general">综合</button>
+    </div>
+
+    <div class="crystal-ball" id="crystalBall">
+      <span class="crystal-ball-inner">占 卜</span>
+    </div>
+
+    <div class="result-area" id="resultArea"></div>
+  </div>
+
+  <div class="footer">愿星光指引前路</div>
+</div>
+
+<script>
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    const size = Math.random() * 2 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.setProperty('--dur', (Math.random() * 4 + 2) + 's');
+    star.style.setProperty('--delay', Math.random() * 5 + 's');
+    container.appendChild(star);
+  }
+}
+
+const fortunes = {
+  love: [
+    { icon: '卿', text: '红鸾星动', detail: '良缘已在身侧，只待一个心动的瞬间。近期将有桃花盛开，睁大眼睛莫要错过。', level: '大吉' },
+    { icon: '缘', text: '月老牵线', detail: '命中注定的缘分正在靠近。保持真诚开放的心态，真爱自会不期而遇。', level: '吉' },
+    { icon: '待', text: '静待花开', detail: '感情之事不宜强求。此刻的独处是为了更好的相遇，先爱自己方能爱人。', level: '平' },
+    { icon: '思', text: '心有灵犀', detail: '你们之间的默契正在加深。多一些温柔的沟通，感情便会如春日暖阳般升温。', level: '吉' },
+    { icon: '慎', text: '镜花水月', detail: '眼前的缘分或许并非良配。别被表象迷惑，用心感受对方的真心再做决定。', level: '慎' },
+  ],
+  career: [
+    { icon: '升', text: '步步高升', detail: '你的才华将被看见。近期有望得到赏识或提拔，保持努力，机会正在敲门。', level: '大吉' },
+    { icon: '破', text: '破茧成蝶', detail: '改变的时刻到了。跳出舒适区，勇敢尝试新方向，你比你想象的更强大。', level: '吉' },
+    { icon: '稳', text: '稳扎稳打', detail: '此刻宜守不宜攻。沉下心来打磨技能，厚积薄发的力量将超乎想象。', level: '平' },
+    { icon: '机', text: '贵人相助', detail: '一位意想不到的人将为你带来转机。多参加社交活动，贵人就藏在人群中。', level: '吉' },
+    { icon: '转', text: '柳暗花明', detail: '眼前的困境只是暂时的。换个角度看问题，新的道路已经在你脚下延伸。', level: '平' },
+  ],
+  wealth: [
+    { icon: '财', text: '财源广进', detail: '财运亨通的好时机。正财偏财皆有收获，但切记见好就收，贪心则失。', level: '大吉' },
+    { icon: '蓄', text: '聚沙成塔', detail: '财富靠积累而非运气。制定储蓄计划，小钱也能成就大财富。不宜冲动消费。', level: '平' },
+    { icon: '喜', text: '意外之喜', detail: '一笔意外之财正在路上。可能是奖金、礼物或投资回报，请保持期待。', level: '吉' },
+    { icon: '守', text: '守财为上', detail: '近期财气不稳，宜减少不必要开支。把钱用在刀刃上，方能度过波动期。', level: '慎' },
+    { icon: '投', text: '慧眼识金', detail: '你的理财直觉近期格外敏锐。看好机会可以适度出手，但仓位不宜过重。', level: '吉' },
+  ],
+  health: [
+    { icon: '康', text: '身心安康', detail: '健康状况良好。保持现有的作息和运动习惯，精力充沛的日子会持续下去。', level: '大吉' },
+    { icon: '调', text: '阴阳调和', detail: '身体在提醒你该放慢脚步了。注意劳逸结合，早睡早起胜过一切灵丹妙药。', level: '平' },
+    { icon: '醒', text: '神清气爽', detail: '精神状态正在回升。走出户外拥抱阳光，大自然是最好的疗愈师。', level: '吉' },
+    { icon: '警', text: '未雨绸缪', detail: '小问题不可忽视。定期体检、清淡饮食，预防永远比治疗来得轻松。', level: '慎' },
+    { icon: '愈', text: '渐入佳境', detail: '身体的自愈能力正在发挥作用。保持乐观心态，痊愈的速度会超出预期。', level: '吉' },
+  ],
+  general: [
+    { icon: '运', text: '紫气东来', detail: '你的整体运势正在上升。把握当下的每一个机会，好运将如滚雪球般越来越大。', level: '大吉' },
+    { icon: '望', text: '前程似锦', detail: '未来一片光明。现在的每一分努力都在为美好的明天铺路，请坚信不疑。', level: '吉' },
+    { icon: '悟', text: '随遇而安', detail: '生活有起有落本是常态。接纳当下的自己，内心的平静就是最大的福气。', level: '平' },
+    { icon: '变', text: '风云变幻', detail: '变故之中藏着转机。保持灵活应变的心态，变化会带来意想不到的好结果。', level: '平' },
+    { icon: '星', text: '星光引路', detail: '宇宙正在为你安排最好的剧本。相信命运的安排，一切都会在恰当的时机发生。', level: '吉' },
+  ],
+};
+
+const advices = {
+  '大吉': '✨ 鸿运当头，大胆前行吧！你此刻的能量场非常强大。',
+  '吉': '🌟 好事将近，保持信心与耐心，美好正在路上。',
+  '平': '🍃 平淡即是福气。以平常心面对，静待风起之时。',
+  '慎': '🔮 万事谨慎为上。避开锋芒，韬光养晦，自有转机。',
+};
+
+let currentCategory = 'love';
+let isAnimating = false;
+
+function createSparks(x, y) {
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'spark';
+    spark.style.left = x + 'px';
+    spark.style.top = y + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.random() * 60 + 30;
+    spark.style.setProperty('--sx', Math.cos(angle) * dist + 'px');
+    spark.style.setProperty('--sy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1000);
+  }
+}
+
+function divine() {
+  if (isAnimating) return;
+  isAnimating = true;
+
+  const resultArea = document.getElementById('resultArea');
+  resultArea.classList.remove('show');
+
+  const ball = document.getElementById('crystalBall');
+  ball.classList.add('shaking');
+
+  const questionEl = document.getElementById('question');
+  const question = questionEl.value.trim();
+
+  const ballRect = ball.getBoundingClientRect();
+  createSparks(ballRect.left + ballRect.width / 2, ballRect.top + ballRect.height / 2);
+
+  const pool = fortunes[currentCategory];
+  let result = pool[Math.floor(Math.random() * pool.length)];
+
+  if (question) {
+    const seed = question.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    result = pool[seed % pool.length];
+  }
+
+  setTimeout(() => {
+    ball.classList.remove('shaking');
+
+    resultArea.innerHTML = `
+      <div class="fortune-icon">${result.icon}</div>
+      <div class="fortune-text">${result.text}</div>
+      <div class="fortune-detail">${result.detail}</div>
+      <div class="fortune-advice">${advices[result.level]}</div>
+    `;
+    resultArea.classList.add('show');
+
+    isAnimating = false;
+  }, 700);
+}
+
+document.getElementById('crystalBall').addEventListener('click', divine);
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  if (e.target.classList.contains('tab')) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    currentCategory = e.target.dataset.category;
+  }
+});
+
+document.getElementById('question').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    divine();
+  }
+});
+
+createStars();
+</script>
+</body>
+</html>
